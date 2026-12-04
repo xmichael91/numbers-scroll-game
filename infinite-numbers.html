@@ -433,16 +433,20 @@
         const moved = Math.hypot(e.clientX - startX, e.clientY - startY);
         const dt = performance.now() - startT;
         if (moved < 12 && dt < 380) handleTap(e.clientX, e.clientY);
-        // Резкий жест получает бонус от звёзд/текущего числа; медленный drag уже был 1:1.
-        // Кинетика срабатывает только для достаточно длинных жестов.
-        if (dragDistance >= CONFIG.kinetic.minFlingDistance) {
+      
+        // Если палец стоял больше 120 мс — жест считается завершённым,
+        // скорость от последнего движения не должна дать инерцию.
+        const idleTime = performance.now() - lastT;
+      
+        if (dragDistance >= CONFIG.kinetic.minFlingDistance && idleTime < 120) {
           velocity *= kineticGain();
         } else {
-          velocity = 0; // короткий жест — останавливаемся без инерции
+          velocity = 0; // пауза или короткий жест — останавливаемся без инерции
         }
         const b = bounds();
         if (offset < b.min || offset > b.max) velocity = 0;
       }
+
 
       viewport.addEventListener('pointerup', endPointer);
       viewport.addEventListener('pointercancel', (e) => {
